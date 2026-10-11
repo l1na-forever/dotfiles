@@ -1,0 +1,91 @@
+# Ghostty config, ported from ~/.config/kitty/kitty.conf
+# Reference: `ghostty +show-config --default --docs`
+
+# Colors (from kitty colors.conf)
+background = #161616
+foreground = #dde1e6
+cursor-color = #dde1e6
+selection-background = #393939
+selection-foreground = #131313
+palette = 0=#393939
+palette = 1=#dde1e6
+palette = 2=#ff7eb6
+palette = 3=#ee5396
+palette = 4=#dde1e6
+palette = 5=#f2f4f8
+palette = 6=#ffffff
+palette = 7=#08bdba
+palette = 8=#3ddbd9
+palette = 9=#78a9ff
+palette = 10=#ee5396
+palette = 11=#33b1ff
+palette = 12=#ff7eb6
+palette = 13=#42be65
+palette = 14=#be95ff
+palette = 15=#82cfff
+
+# Transparency. Like kitty, cells with an explicit background stay opaque.
+background-opacity = 0.85
+
+# Fonts. kitty used "monospace", which fontconfig resolves to Iosevka.
+font-family = Iosevka
+font-size = 11
+
+# Cursor trail: animates the cursor between positions so the eye can follow it.
+# Other effects live in shaders/ (cursor_sweep, cursor_tail, ...).
+custom-shader = shaders/cursor_warp.glsl
+
+# Mouse & selection
+copy-on-select = clipboard
+mouse-scroll-multiplier = discrete:5
+# kitty treated :@-./_~?&=%+# as word characters; of those, only ':' is a
+# Ghostty boundary by default, so drop it to select whole URLs and paths.
+selection-word-chars = " \t'\"│`|;,()[]{}<>$"
+
+# Window
+window-decoration = none
+window-width = 80
+window-height = 27
+window-padding-x = 8
+window-padding-y = 8
+unfocused-split-opacity = 1
+confirm-close-surface = false
+gtk-tabs-location = bottom
+
+# kitty set TERM=xterm-256color; instead keep xterm-ghostty locally and
+# only fall back to xterm-256color over ssh.
+shell-integration-features = ssh-env
+
+# Keys (kitty "windows" map to Ghostty splits). Only bindings that differ
+# from Ghostty's defaults are listed; see `ghostty +list-keybinds --default`.
+keybind = ctrl+shift+s=paste_from_selection
+
+# kitty's default prompt jumps; Ghostty's own (ctrl+shift+page_up/down) are
+# taken by the page scroll bindings below.
+keybind = ctrl+shift+z=jump_to_prompt:-1
+keybind = ctrl+shift+x=jump_to_prompt:1
+
+keybind = ctrl+shift+up=scroll_page_lines:-1
+keybind = ctrl+shift+down=scroll_page_lines:1
+keybind = ctrl+shift+k=scroll_page_lines:-1
+keybind = ctrl+shift+j=scroll_page_lines:1
+keybind = ctrl+shift+page_up=scroll_page_up
+keybind = ctrl+shift+page_down=scroll_page_down
+keybind = ctrl+shift+home=scroll_to_top
+keybind = ctrl+shift+end=scroll_to_bottom
+keybind = ctrl+shift+h=write_scrollback_file:open
+
+keybind = ctrl+shift+enter=new_split:auto
+keybind = ctrl+shift+w=close_surface
+keybind = ctrl+shift+]=goto_split:next
+keybind = ctrl+shift+[=goto_split:previous
+
+keybind = ctrl+shift+q=close_tab
+keybind = ctrl+shift+.=move_tab:1
+keybind = ctrl+shift+,=move_tab:-1
+keybind = ctrl+shift+alt+t=prompt_tab_title
+
+keybind = ctrl+shift+==increase_font_size:2
+keybind = ctrl+shift+-=decrease_font_size:2
+keybind = ctrl+shift+backspace=reset_font_size
+keybind = ctrl+shift+f6=set_font_size:16
