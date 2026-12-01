@@ -83,8 +83,8 @@ riverctl map normal None XF86AudioPrev spawn "playerctl previous" &
 riverctl map normal None XF86AudioNext spawn "playerctl next" &
 
 # Screenshot Keybindings
-riverctl map normal None Print          spawn "grimshot.sh" & 
-riverctl map normal Control Print       spawn "grimshot copy area && notify-send 'Screenshot copied to clipboard'" &
+riverctl map normal Super F12          spawn "grimshot.sh" & 
+riverctl map normal Control+Super F12       spawn "grimshot copy area && notify-send 'Screenshot copied to clipboard'" &
 # riverctl map normal Alt Print           spawn "grimshot save area ~/Pictures/Screenshots/screenshot_$(date +%Y%m%d_%H%M%S).webp && notify-send 'Region-shot saved'" &
 # riverctl map normal Super Print         spawn "grimshot copy screen && notify-send 'Screen copied to clipboard'" &
 # riverctl map normal Super+Control Print spawn "grimshot copy window && notify-send 'Window copied to clipboard'" &
