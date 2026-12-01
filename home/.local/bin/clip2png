@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# clip2png — save the image in the Wayland clipboard to a PNG file.
+# Usage: clip2png [output.png]   (default: ./clipboard-YYYYmmdd-HHMMSS.png)
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: clip2png [output.png]
+
+Save the image in the Wayland clipboard to a PNG file and print its path.
+Non-PNG images (jpeg, webp, bmp, ...) are converted with ImageMagick.
+
+Arguments:
+  output.png   file to write (default: ./clipboard-YYYYmmdd-HHMMSS.png)
+
+Options:
+  -h, --help   show this help and exit
+EOF
+}
+
+case "${1:-}" in
+    -h|--help) usage; exit 0 ;;
+esac
+
+out="${1:-clipboard-$(date +%Y%m%d-%H%M%S).png}"
+
+types=$(wl-paste --list-types 2>/dev/null) || {
+    echo "clip2png: clipboard is empty" >&2
+    exit 1
+}
+
+tmp=$(mktemp "${out}.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+
+if grep -qx 'image/png' <<<"$types"; then
+    # Already PNG: copy the bytes straight out.
+    wl-paste --type image/png >"$tmp"
+elif type=$(grep -m1 '^image/' <<<"$types"); then
+    # Some other image format (jpeg, webp, bmp, ...): convert it.
+    wl-paste --type "$type" | magick - "png:$tmp"
+else
+    echo "clip2png: no image in clipboard (offered: $(paste -sd' ' <<<"$types"))" >&2
+    exit 1
+fi
+
+mv "$tmp" "$out"
+echo "$out"
