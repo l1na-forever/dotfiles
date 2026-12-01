@@ -38,7 +38,11 @@ music="spotifyd"
 browser="MOZ_ENABLE_WAYLAND=1 $HOME/.local/bin/firefox/firefox"
 filemanager="nautilus"
 editor="neovide"
-term="ghostty"
+if [[ "$HOSTNAME" == "threadchan" ]]; then
+  term="ghostty"
+else
+  term="kitty"
+fi
 emojipicker="$HOME/.local/bin/emoji-menu.sh"
 
 # River Styling
