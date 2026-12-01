@@ -4,6 +4,7 @@ export MOZ_ENABLE_WAYLAND=1
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP="XFCE"
 export GDK_SCALE=2
+export XWAYLAND_FORCE_SCALE=2
 
 # Session bus at a fixed path, so shells that outlive this session (zellij)
 # reach whichever river session is current. No guid= in the address on
