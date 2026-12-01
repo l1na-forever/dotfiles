@@ -1,5 +1,5 @@
 #!/bin/bash
-# Controls volume using pamixer, emitting notifications with dunstify.
+# Controls volume using pamixer, emitting notifications with notify-send.
 
 VOLUME_STEP=3 # percent by which volume is raised or lowered
 
@@ -20,9 +20,9 @@ notify() {
   volume=$(pamixer --get-volume)
 
   if [[ $muted == "true" ]]; then
-    dunstify -h string:x-canonical-private-synchronous:volume -h int:value:0 Muted
+    notify-send -h string:x-canonical-private-synchronous:volume -h int:value:0 Muted
   else
-    dunstify -h string:x-canonical-private-synchronous:volume -h int:value:"$volume" Volume
+    notify-send -h string:x-canonical-private-synchronous:volume -h int:value:"$volume" Volume
   fi
 }
 

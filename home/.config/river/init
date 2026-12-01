@@ -63,9 +63,9 @@ riverctl map normal Super E      spawn "$emojipicker" &
 riverctl map normal Super D      spawn "$launcher" &
 
 # Audio Keybindings
-riverctl map normal Super+Alt A spawn "spt playback --share-album | wl-copy && dunstify 'Copied album URL'" &
-riverctl map normal Super+Alt S spawn "spt playback --share-track | wl-copy && dunstify 'Copied track URL'" &
-riverctl map normal Super+Alt L spawn "spt playback --like -f  '♥ %t - %a ♥' | xargs -d '\n' dunstify" &
+riverctl map normal Super+Alt A spawn "spt playback --share-album | wl-copy && notify-send 'Copied album URL'" &
+riverctl map normal Super+Alt S spawn "spt playback --share-track | wl-copy && notify-send 'Copied track URL'" &
+riverctl map normal Super+Alt L spawn "spt playback --like -f  '♥ %t - %a ♥' | xargs -d '\n' notify-send" &
 riverctl map normal Super+Alt Space spawn "playerctl -p $music play-pause" &
 riverctl map normal Super+Alt Left spawn "playerctl -p $music previous" &
 riverctl map normal Super+Alt Right spawn "playerctl -p $music next" &
@@ -84,11 +84,11 @@ riverctl map normal None XF86AudioNext spawn "playerctl next" &
 
 # Screenshot Keybindings
 riverctl map normal None Print          spawn "grimshot.sh" & 
-riverctl map normal Control Print       spawn "grimshot copy area && dunstify 'Screenshot copied to clipboard'" &
-# riverctl map normal Alt Print           spawn "grimshot save area ~/Pictures/Screenshots/screenshot_$(date +%Y%m%d_%H%M%S).webp && dunstify 'Region-shot saved'" &
-# riverctl map normal Super Print         spawn "grimshot copy screen && dunstify 'Screen copied to clipboard'" &
-# riverctl map normal Super+Control Print spawn "grimshot copy window && dunstify 'Window copied to clipboard'" &
-# riverctl map normal Super+Alt Print     spawn "grimshot copy area && dunstify 'Region copied to clipboard'" &
+riverctl map normal Control Print       spawn "grimshot copy area && notify-send 'Screenshot copied to clipboard'" &
+# riverctl map normal Alt Print           spawn "grimshot save area ~/Pictures/Screenshots/screenshot_$(date +%Y%m%d_%H%M%S).webp && notify-send 'Region-shot saved'" &
+# riverctl map normal Super Print         spawn "grimshot copy screen && notify-send 'Screen copied to clipboard'" &
+# riverctl map normal Super+Control Print spawn "grimshot copy window && notify-send 'Window copied to clipboard'" &
+# riverctl map normal Super+Alt Print     spawn "grimshot copy area && notify-send 'Region copied to clipboard'" &
 
 # Session Keybindings
 riverctl map normal Super+Shift D spawn "~/.local/bin/dnd.sh" # do-not-disturb

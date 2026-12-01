@@ -2,7 +2,7 @@
 set -eo pipefail
 
 notify() {
-  dunstify -h "string:x-canonical-private-synchronous:is-dnd" "$1"
+  notify-send -h "string:x-canonical-private-synchronous:is-dnd" "$1"
 }
 
 mode=$(makoctl mode)

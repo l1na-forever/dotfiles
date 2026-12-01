@@ -6,7 +6,7 @@ confdir="$HOME/.config/sv/$service"
 runlink="$HOME/service/$service"
 
 notify() {
-  dunstify -h "string:x-canonical-private-synchronous:togglesv$service" "$1"
+  notify-send -h "string:x-canonical-private-synchronous:togglesv$service" "$1"
 }
 
 if ! [[ -e $confdir ]]; then

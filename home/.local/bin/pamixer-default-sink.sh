@@ -12,7 +12,7 @@ END
 
 notify() {
   # default_sink=$(pamixer --get-default-sink | awk -F'"' '{print $(NF)}' | tail -n 1)
-  dunstify -h string:x-canonical-private-synchronous:volume "Output set to $1"
+  notify-send -h string:x-canonical-private-synchronous:volume "Output set to $1"
 }
 
 if [[ -z "$1" ]]; then
