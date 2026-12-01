@@ -167,6 +167,11 @@ riverctl float-filter-add app-id "fuzzel" &
 riverctl float-filter-add app-id "mpv" &
 riverctl float-filter-add app-id "imv" &
 
+# Trackpad
+riverctl input "pointer-2362-597-UNIW0001:00_093A:0255_Touchpad" scroll-factor "0.4"
+riverctl input "pointer-2362-597-UNIW0001:00_093A:0255_Touchpad" tap "enabled"
+riverctl input "pointer-2362-597-UNIW0001:00_093A:0255_Touchpad" tap-button-map "left-right-middle"
+
 # Set default layout namespace; layout manager started with runit
 riverctl default-layout rivercarro
 
