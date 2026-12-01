@@ -1,12 +1,28 @@
-profile {
-	output DP-1 enable scale 2 position 0,0 mode "3840x2160@160Hz" 
+# desktop
+
+profile desktop {
+	output DP-1 enable scale 2 position 0,0 mode "3840x2160@160Hz"
 	output DP-3 enable scale 2 position 1920,0 mode "3840x2160@160Hz"
 }
 
-profile {
-	output DP-1 enable scale 2 position 0,0 mode "3840x2160@160Hz" 
+profile desktop-left {
+	output DP-1 enable scale 2 position 0,0 mode "3840x2160@160Hz"
 }
 
-profile {
-	output DP-3 enable scale 2 position 0,0 mode "3840x2160@160Hz" 
+profile desktop-right {
+	output DP-3 enable scale 2 position 0,0 mode "3840x2160@160Hz"
+}
+
+# laptop
+
+# panel EDID has no serial number, so kanshi expects the literal "Unknown"
+output "China Star Optoelectronics Technology Co., Ltd MNE007ZA3-2 Unknown" alias $laptop
+
+profile laptop {
+	output $laptop enable scale 2 position 0,0 mode "2880x1800@120Hz"
+}
+
+profile mirror-hdmi {
+	output $laptop enable scale 1.333333 position 0,0 mode "1920x1080@120Hz"
+	output HDMI-A-1 enable scale 1.333333 position 0,0 mode "1920x1080@60Hz"
 }
