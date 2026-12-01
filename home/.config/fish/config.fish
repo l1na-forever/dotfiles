@@ -1,7 +1,4 @@
-set PATH $HOME/.local/bin $HOME/.zvm/bin $HOME/.zvm/self $HOME/.cargo/bin $HOME/.rbenv/bin $HOME/code/go/bin ~/.claude/local/bin $PATH
-
-if status is-interactive
-    set -gx BROWSER ~/.local/bin/firefox/firefox-bin
-end
+fish_add_path --global ~/.local/bin ~/.zvm/bin ~/.zvm/self ~/.cargo/bin ~/.rbenv/bin ~/code/go/bin
 
 set -gx EDITOR hx
+set -gx BROWSER ~/.local/bin/firefox/firefox-bin
