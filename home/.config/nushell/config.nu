@@ -12,3 +12,4 @@ let color_config = {
 $env.config.color_config = $color_config
 
 $env.LS_COLORS = (vivid generate rose-pine)
+source $"($nu.home-path)/.cargo/env.nu"
