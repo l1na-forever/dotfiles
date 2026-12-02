@@ -1,0 +1,10 @@
+#!/bin/sh
+. "$HOME/.profile"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/cron/github-prs.log"
+mkdir -p "${LOG%/*}" && exec >>"$LOG" 2>&1
+
+echo "[$(date)] Started GitHub PR sync"
+"$HOME/.local/bin/github-prs.sh"
+rc=$?
+echo "[$(date)] Finished GitHub PR sync (exit code $rc)"
+exit "$rc"

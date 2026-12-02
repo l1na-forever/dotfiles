@@ -1,17 +1,18 @@
-# Welcome banner: hostname-themed colors, recent repos, and a local MOTD.
+# Welcome banner: hostname-themed colors, recent repos, and GitHub PRs.
 #
 #   - The theme hue is derived from a CRC of $hostname (mod 360), so each
 #     machine gets a stable, distinct color. Override per machine with
 #     `set -U fish_greeting_hue <0-359>` if the hash lands somewhere ugly.
-#   - The MOTD is read from $XDG_STATE_HOME/motd (default ~/.local/state/motd)
-#     and shown only when that file exists and is non-empty.
+#   - GitHub PRs needing attention are read from $XDG_STATE_HOME/github-prs.json
+#     (default ~/.local/state/), written hourly by ~/.local/bin/github-prs.sh.
+#     The section is omitted when that file doesn't exist.
 
 function fish_greeting --description 'Hostname-themed welcome banner'
     # --- theme ---------------------------------------------------------------
     set -l hue (math (string split ' ' -- (printf %s $hostname | cksum))[1] % 360)
     set -q fish_greeting_hue; and set hue (math "$fish_greeting_hue % 360")
 
-    set -l accent (__fish_greeting_hsl $hue 0.70 0.68) # bright: banner, %CPU
+    set -l accent (__fish_greeting_hsl $hue 0.70 0.68) # bright: banner, ages
     set -l muted (__fish_greeting_hsl $hue 0.30 0.50) # chrome: rules, headers
     set -l ink (__fish_greeting_hsl $hue 0.60 0.12) # dark text on the accent
 
@@ -59,15 +60,61 @@ function fish_greeting --description 'Hostname-themed welcome banner'
         end
     end
 
-    # --- local MOTD ----------------------------------------------------------
+    # --- GitHub PRs needing attention ----------------------------------------
+    # Written hourly by ~/.local/bin/github-prs.sh (its header documents the
+    # format). The file is only replaced on a successful sync, so its mtime is
+    # the last-sync time; older than 3h gets a "stale" marker.
     set -l state ~/.local/state
     set -q XDG_STATE_HOME[1]; and set state $XDG_STATE_HOME
-    set -l motd $state/motd
+    set -l prs_file $state/github-prs.json
 
-    if test -s $motd -a -r $motd
-        echo
-        set -l bar (set_color $muted)'  │ '(set_color normal)
-        printf '%s\n' (string replace -r '^' $bar < $motd)
+    if test -r $prs_file
+        set -l max 6
+        # Line 1: "user<TAB>total"; then one TSV row per shown PR.
+        set -l rows (jq -r --argjson max $max '
+            (.prs // []) as $prs
+            | "\(.user // "")\t\($prs | length)",
+              ($prs[:$max][] | [
+                  .reason, .repo, (.number | tostring), .url, (.draft | tostring),
+                  (try (now - (.updated | fromdateiso8601) | floor | tostring) catch ""),
+                  (.title | gsub("[\t\r\n]"; " "))
+              ] | join("\t"))' $prs_file 2>/dev/null)
+
+        if set -q rows[1]
+            set -l meta (string split \t -- $rows[1])
+            set -e rows[1]
+            set -l synced (path mtime -R -- $prs_file)
+            set -l stale
+            if test $synced -gt 10800
+                set stale '  '(set_color -o $accent)stale(set_color normal)(set_color $muted)' · synced '(__fish_greeting_age $synced)(set_color normal)
+            end
+
+            echo
+            if test "$meta[2]" = 0
+                printf '  %sPULL REQUESTS  nothing waiting%s%s\n' (set_color $muted) (set_color normal) "$stale"
+            else
+                printf '  %s%-28s %8s%s%s\n' (set_color $muted) 'PULL REQUESTS' UPDATED (set_color normal) "$stale"
+                set -l title_width (math "max(20, min($COLUMNS, 100) - 42)")
+                for row in $rows
+                    set -l f (string split \t -- $row)
+                    set -l repo $f[2]
+                    test -n "$meta[1]"; and set repo (string replace -- "$meta[1]/" '' $repo)
+                    set -l ref (string shorten -m (math "max(1, 19 - 1 - $(string length -- $f[3]))") -- $repo)#$f[3]
+                    set -l age ''
+                    test -n "$f[6]"; and set age (__fish_greeting_age $f[6])
+                    set -l title (string shorten -m $title_width -- $f[7])
+                    test "$f[5]" = true; and set title (set_color $muted)"[draft] $title"
+
+                    printf '  %s%-8s%s ' (set_color $muted) $f[1] (set_color normal)
+                    # repo#number is an OSC 8 hyperlink to the PR; pad by visible width.
+                    printf '\e]8;;%s\a%s\e]8;;\a%s ' $f[4] $ref (string repeat -n (math 19 - (string length -- $ref)) ' ')
+                    printf '%s%8s%s  %s%s\n' (set_color -o $accent) $age (set_color normal) $title (set_color normal)
+                end
+                if test $meta[2] -gt $max
+                    printf '  %s+%d more%s\n' (set_color $muted) (math $meta[2] - $max) (set_color normal)
+                end
+            end
+        end
     end
 
     echo
