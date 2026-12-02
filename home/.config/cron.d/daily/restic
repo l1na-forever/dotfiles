@@ -1,5 +1,10 @@
-#!/bin/bash
-LOG="/var/log/restic-backup.log"
-source $HOME/.profile
-echo "[$(date)] Started daily backup" >> $LOG
-restic-backup.sh >> $LOG 2>&1
+#!/bin/sh
+. "$HOME/.profile"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/cron/restic-backup.log"
+mkdir -p "${LOG%/*}" && exec >>"$LOG" 2>&1
+
+echo "[$(date)] Started daily backup"
+restic-backup.sh
+rc=$?
+echo "[$(date)] Finished daily backup (exit code $rc)"
+exit "$rc"

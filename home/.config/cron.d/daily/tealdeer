@@ -1,6 +1,10 @@
-#!/bin/zsh
-LOG="/var/log/tldr-update.log"
-source $HOME/.profile
-echo "[$(date)] Started tealdeer update" >> $LOG
-tldr --update >> $LOG 2>&1
+#!/bin/sh
+. "$HOME/.profile"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/cron/tldr-update.log"
+mkdir -p "${LOG%/*}" && exec >>"$LOG" 2>&1
 
+echo "[$(date)] Started tealdeer update"
+tldr --update
+rc=$?
+echo "[$(date)] Finished tealdeer update (exit code $rc)"
+exit "$rc"

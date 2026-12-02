@@ -1,0 +1,12 @@
+#!/bin/sh
+. "$HOME/.profile"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/cron/homeshick-sync.log"
+mkdir -p "${LOG%/*}" && exec >>"$LOG" 2>&1
+
+homeshick="${HOMESHICK_DIR:-$HOME/.homesick/repos/homeshick}/bin/homeshick"
+
+echo "[$(date)] Started homeshick sync"
+"$homeshick" pull -v -b && "$homeshick" link -b
+rc=$?
+echo "[$(date)] Finished homeshick sync (exit code $rc)"
+exit "$rc"

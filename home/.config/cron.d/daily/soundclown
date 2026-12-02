@@ -1,7 +1,10 @@
-#!/bin/zsh
-LOG="/var/log/soundclown.log"
-source $HOME/.profile
-echo "[$(date)] Started soundclown sync" >> $LOG
-~/.local/bin/soundclown.sh >> $LOG 2>&1
-echo "[$(date)] Finished soundclown sync" >> $LOG
+#!/bin/sh
+. "$HOME/.profile"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/cron/soundclown.log"
+mkdir -p "${LOG%/*}" && exec >>"$LOG" 2>&1
 
+echo "[$(date)] Started soundclown sync"
+"$HOME/.local/bin/soundclown.sh"
+rc=$?
+echo "[$(date)] Finished soundclown sync (exit code $rc)"
+exit "$rc"
