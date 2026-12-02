@@ -16,10 +16,14 @@ function fish_greeting --description 'Hostname-themed welcome banner'
     set -l muted (__fish_greeting_hsl $hue 0.30 0.50) # chrome: rules, headers
     set -l ink (__fish_greeting_hsl $hue 0.60 0.12) # dark text on the accent
 
+    # First-column width shared by both tables and the banner rule (rows are
+    # $w + 29 wide): 56, shrinking to fit narrow terminals, never below 28.
+    set -l w (math "max(28, min(56, $COLUMNS - 31))")
+
     # --- banner --------------------------------------------------------------
     echo
     printf '  %s %s %s' (set_color -o -b $accent $ink) $hostname (set_color normal)
-    printf ' %s%s%s\n' (set_color $muted) (string repeat -n (math "max(0, 52 - $(string length -- $hostname))") ─) (set_color normal)
+    printf ' %s%s%s\n' (set_color $muted) (string repeat -n (math "max(0, $w + 24 - $(string length -- $hostname))") ─) (set_color normal)
 
     # --- 5 most recently modified repos in ~/code ----------------------------
     # Repos are ~/code/* dirs containing .git; plain grouping dirs (e.g.
@@ -50,10 +54,10 @@ function fish_greeting --description 'Hostname-themed welcome banner'
             set -l now (date +%s)
 
             echo
-            printf '  %s%-28s %8s%s\n' (set_color $muted) REPO MODIFIED (set_color normal)
+            printf "  %s%-"$w"s %8s%s\n" (set_color $muted) REPO MODIFIED (set_color normal)
             for i in (seq (count $recent))
                 set -l name (string replace -- ~/code/ '' (string replace -r '^\d+ ' '' -- $recent[$i]))
-                printf '  %-28s ' (string shorten -m 28 -- $name)
+                printf "  %-"$w"s " (string shorten -m $w -- $name)
                 printf '%s%8s%s  ' (set_color -o $accent) (__fish_greeting_age (math $now - $stamps[$i])) (set_color normal)
                 printf '%s%s%s\n' (set_color $muted) "$dates[$i]" (set_color normal)
             end
@@ -93,22 +97,33 @@ function fish_greeting --description 'Hostname-themed welcome banner'
             if test "$meta[2]" = 0
                 printf '  %sPULL REQUESTS  nothing waiting%s%s\n' (set_color $muted) (set_color normal) "$stale"
             else
-                printf '  %s%-28s %8s%s%s\n' (set_color $muted) 'PULL REQUESTS' UPDATED (set_color normal) "$stale"
-                set -l title_width (math "max(20, min($COLUMNS, 100) - 42)")
+                printf "  %s%-"$w"s %8s%s%s\n" (set_color $muted) 'PULL REQUESTS' UPDATED (set_color normal) "$stale"
+                # Mirrors the repo table: title | age | "reason repo#N" (muted,
+                # in the 16 columns the dates use).
                 for row in $rows
                     set -l f (string split \t -- $row)
-                    set -l repo $f[2]
-                    test -n "$meta[1]"; and set repo (string replace -- "$meta[1]/" '' $repo)
-                    set -l ref (string shorten -m (math "max(1, 19 - 1 - $(string length -- $f[3]))") -- $repo)#$f[3]
                     set -l age ''
                     test -n "$f[6]"; and set age (__fish_greeting_age $f[6])
-                    set -l title (string shorten -m $title_width -- $f[7])
-                    test "$f[5]" = true; and set title (set_color $muted)"[draft] $title"
 
-                    printf '  %s%-8s%s ' (set_color $muted) $f[1] (set_color normal)
-                    # repo#number is an OSC 8 hyperlink to the PR; pad by visible width.
-                    printf '\e]8;;%s\a%s\e]8;;\a%s ' $f[4] $ref (string repeat -n (math 19 - (string length -- $ref)) ' ')
-                    printf '%s%8s%s  %s%s\n' (set_color -o $accent) $age (set_color normal) $title (set_color normal)
+                    set -l title $f[7]
+                    set -l title_color normal
+                    if test "$f[5]" = true
+                        set title "[draft] $title"
+                        set title_color $muted
+                    end
+                    set title (string shorten -m $w -- $title)
+
+                    # Drop "owner/" on my own repos; shorten the repo, never the #N.
+                    set -l repo $f[2]
+                    test -n "$meta[1]"; and set repo (string replace -- "$meta[1]/" '' $repo)
+                    set -l room (math "max(2, 16 - $(string length -- "$f[1] #$f[3]"))")
+                    set -l ref (string shorten -m $room -- $repo)#$f[3]
+
+                    printf '  %s%s%s%s ' (set_color $title_color) $title (set_color normal) \
+                        (string repeat -n (math "$w - $(string length -- $title)") ' ')
+                    printf '%s%8s%s  ' (set_color -o $accent) $age (set_color normal)
+                    # repo#N is an OSC 8 hyperlink to the PR.
+                    printf '%s%s \e]8;;%s\a%s\e]8;;\a%s\n' (set_color $muted) $f[1] $f[4] $ref (set_color normal)
                 end
                 if test $meta[2] -gt $max
                     printf '  %s+%d more%s\n' (set_color $muted) (math $meta[2] - $max) (set_color normal)
