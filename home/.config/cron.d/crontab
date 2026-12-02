@@ -1,0 +1,4 @@
+# User crontab, tracked in the dotfiles castle as ~/.config/cron.d/crontab.
+# Install or update it with: crontab ~/.config/cron.d/crontab
+@daily          ID=lina-daily    /usr/sbin/run-cron /home/lina/.config/cron.d/daily
+@hourly         ID=lina-hourly   /usr/sbin/run-cron /home/lina/.config/cron.d/hourly
