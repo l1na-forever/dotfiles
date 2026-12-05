@@ -97,6 +97,7 @@ riverctl map normal Control+Super F12       spawn "grimshot copy area && notify-
 # Session Keybindings
 riverctl map normal Super+Shift D spawn "~/.local/bin/dnd.sh" # do-not-disturb
 riverctl map normal Super G spawn "~/.local/bin/toggle-sv.sh gammastep" 
+riverctl map normal Super C spawn "~/.local/bin/toggle-sv.sh lid-inhibit" # keep awake with lid closed
 riverctl map normal Super+Shift Q close & # closes focused view
 riverctl map normal Super Escape exit & # exits river
 
@@ -188,6 +189,9 @@ export_dbus_variables() {
   riverctl spawn "dbus-update-activation-environment ${VARIABLES:- --all}"
 }
 export_dbus_variables
+
+# lid suspend always starts enabled
+rm -f "$HOME/service/lid-inhibit"
 
 # Set and exec into the default layout generator, rivercarro.
 # River will send the process group of the init executable SIGTERM on exit.

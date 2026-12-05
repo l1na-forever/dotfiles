@@ -1,0 +1,4 @@
+#!/bin/sh
+# blocks elogind's lid-close suspend while running
+exec elogind-inhibit --what=handle-lid-switch --mode=block \
+  --who=lid-inhibit --why="Lid suspend disabled from session" sleep infinity
